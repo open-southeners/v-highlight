@@ -41,3 +41,22 @@ jobs:
           body: ${{ steps.get-release-info.outputs.release-notes }}
           # prerelease: true
           # files: '*.vsix'
+
+  announce:
+    needs: build
+    if: ${{ !contains(github.ref_name, '-') }}
+    permissions:
+      contents: read
+    uses: Pepebits/release-announce/.github/workflows/announce.yml@v1
+    with:
+      tag: ${{ github.ref_name }}
+      notes_source: changelog
+      banner_url: https://opensoutheners.com/gh_card/{repo}
+      install_title: 📦 npm
+      install_command: npm i v-highlight-3@{version}
+      buttons: >-
+        [{"text": "📝 Notes", "url": "{repo_url}/releases/tag/{tag}"},
+         {"text": "📦 npm", "url": "https://www.npmjs.com/package/v-highlight-3/v/{version}"}]
+    secrets:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
